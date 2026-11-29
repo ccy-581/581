@@ -98,7 +98,22 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       position: relative;
     }
-    header h1 { font-size: 1.2rem; font-weight: 700; margin-right: 60px; margin-left: 20px;}
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-right: 68px;
+      margin-left: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+    }
+    header h1:active { background-color: rgba(255,255,255,0.2); }
+    .title-edit-icon { font-size: 0.9rem; opacity: 0.85; }
     header p { font-size: 0.8rem; opacity: 0.9; margin-top: 4px; font-weight: 500; }
 
     .btn-theme-toggle {
@@ -319,7 +334,10 @@
 <body>
 
   <header>
-    <h1>外送員補差額記帳本</h1>
+    <h1 onclick="editAppTitle()" title="點擊自訂名稱">
+      <span id="appTitleText">外送員補差額記帳本</span>
+      <span class="title-edit-icon">✏️</span>
+    </h1>
     <button id="themeToggleBtn" class="btn-theme-toggle" onclick="toggleTheme()">☕ 深焙</button>
   </header>
 
@@ -472,6 +490,24 @@
     let orderCount = 0; const MAX_ORDERS = 4; let currentFilter = null; 
 
     function triggerVibrate(ms = 30) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+    // 🔥 自訂 APP 標題名稱
+    let appTitle = localStorage.getItem('delivery_app_title') || '外送員補差額記帳本';
+    function applyTitle() {
+      const titleEl = document.getElementById('appTitleText');
+      if (titleEl) titleEl.innerText = appTitle;
+      document.title = appTitle;
+    }
+    function editAppTitle() {
+      triggerVibrate(20);
+      const newTitle = prompt('請輸入自訂標題（例如：阿ㄅ的 Uber 記帳本）：', appTitle);
+      if (newTitle !== null && newTitle.trim() !== '') {
+        appTitle = newTitle.trim();
+        localStorage.setItem('delivery_app_title', appTitle);
+        applyTitle();
+      }
+    }
+    applyTitle();
 
     function getShiftDate(dateObj = new Date()) {
       const shiftDate = new Date(dateObj);
