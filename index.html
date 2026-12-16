@@ -1001,14 +1001,18 @@
       if (currentFilter !== 'ALL') { filteredRecords = records.filter(r => r.date === currentFilter); }
       if (filteredRecords.length === 0) return alert('此日期無資料可匯出');
       
-      let csvContent = "日期,組別,接單時間,送達時間,耗時(分),車資,應補差額,小費\n";
-      filteredRecords.forEach(r => { csvContent += `"${r.date}","${r.orderTitle || '一般'}","${r.startTime}","${r.endTime}",${r.duration},${r.basePay},${r.shortage},${r.tip || 0}\n`; });
+      const accountTitle = (appTitle || '').trim() || '外送員';
+      const safeTitle = accountTitle.replace(/[\\\/:*?"<>|\s]+/g, '_');
+      const escapedTitle = accountTitle.replace(/"/g, '""');
+
+      let csvContent = "日期,組別,接單時間,送達時間,耗時(分),車資,應補差額,小費,帳號\n";
+      filteredRecords.forEach(r => { csvContent += `"${r.date}","${r.orderTitle || '一般'}","${r.startTime}","${r.endTime}",${r.duration},${r.basePay},${r.shortage},${r.tip || 0},"${escapedTitle}"\n`; });
 
       const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a"); link.href = url;
       const fileNameDate = currentFilter === 'ALL' ? '全部歷史' : currentFilter.replace('/', '-');
-      link.download = `外送補差額_${fileNameDate}.csv`;
+      link.download = `外送補差額_${safeTitle}_${fileNameDate}.csv`;
       
       document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
     }
