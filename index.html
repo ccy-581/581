@@ -511,9 +511,24 @@
 
     function getShiftDate(dateObj = new Date()) {
       const shiftDate = new Date(dateObj);
-      if (shiftDate.getHours() < 4) shiftDate.setDate(shiftDate.getDate() - 1);
       return `${shiftDate.getMonth() + 1}/${shiftDate.getDate()}`;
     }
+
+    let lastRenderedDate = getShiftDate();
+    function syncDateRollover() {
+      const latestDate = getShiftDate();
+      if (latestDate !== lastRenderedDate) {
+        if (currentFilter === lastRenderedDate) {
+          currentFilter = latestDate;
+        }
+        lastRenderedDate = latestDate;
+        render();
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncDateRollover();
+    });
+    window.addEventListener('focus', syncDateRollover);
 
     let currentTheme = localStorage.getItem('delivery_theme') || 'light';
     function applyTheme(theme) {
@@ -667,6 +682,7 @@
       });
       
       saveDraftState();
+      syncDateRollover();
     }, 1000);
 
     function calculateAndSaveOrder(index) {
@@ -822,7 +838,6 @@
       chartEl.innerHTML = ''; 
       
       const baseDate = new Date(); 
-      if (baseDate.getHours() < 4) { baseDate.setDate(baseDate.getDate() - 1); }
       
       baseDate.setDate(baseDate.getDate() + (currentWeekOffset * 7));
 
@@ -918,7 +933,9 @@
       triggerVibrate(30); if (records.length === 0) return alert('目前尚無資料可備份。');
       const dataStr = JSON.stringify(records); const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
-      a.download = `外送備份_${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      const now = new Date();
+      const backupDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      a.download = `外送備份_${backupDate}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
 
     function restoreJSON(event) {
